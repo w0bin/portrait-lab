@@ -4,7 +4,7 @@ Play Old School RuneScape upright on Android. Switch to another app and it can r
 
 **[Download the signed APK](https://github.com/w0bin/portrait-lab/releases/latest)** · Android 8+ · [Report a problem](https://github.com/w0bin/portrait-lab/issues)
 
-<img src="docs/settings.png" width="260" alt="Session options and individual button switches"> <img src="docs/permissions.png" width="260" alt="Permission controls and explanations">
+<img src="docs/gameplay.jpg" width="257" alt="OSRS in Al Kharid with Pocket, Wiki and Notes below the game"> <img src="docs/settings.png" width="260" alt="Session options and individual button switches"> <img src="docs/permissions.png" width="260" alt="Permission controls and explanations">
 
 ## Three optional buttons
 
