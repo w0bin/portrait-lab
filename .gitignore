@@ -1,0 +1,17 @@
+/out/
+/build/
+*.class
+*.dex
+*.apk
+*.idsig
+*.aab
+*.jks
+*.keystore
+*.p12
+*.pass
+*.pem
+*.key
+.env*
+local.properties
+.gradle/
+.idea/
