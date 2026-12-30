@@ -85,7 +85,13 @@ class Wiki extends Panel {
         });
         addView(page,new LinearLayout.LayoutParams(-1,0,1));
         addView(history,new LayoutParams(-1,0,1));
-        showPanel(0xff76e5be,page);
+        String last=recent.getString("q0","");
+        showPanel(0xff76e5be,page,last.isEmpty());
+        if(!last.isEmpty()){
+            query.setText(last);
+            loadResult(last);
+            return;
+        }
         query.requestFocus();
         query.postDelayed(()->{if(query.isAttachedToWindow())ime().showSoftInput(query,InputMethodManager.SHOW_IMPLICIT);},200);
     }
@@ -95,6 +101,9 @@ class Wiki extends Panel {
         if(s.isEmpty())return;
         ime().hideSoftInputFromWindow(getWindowToken(),0);
         remember(s);
+        loadResult(s);
+    }
+    private void loadResult(String s){
         history.setVisibility(GONE);page.setVisibility(VISIBLE);
         page.requestFocus();
         page.loadUrl("https://"+host+"/w/Special:Search?search="+Uri.encode(s));

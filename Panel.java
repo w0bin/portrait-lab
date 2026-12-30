@@ -95,7 +95,9 @@ abstract class Panel extends LinearLayout {
         }
         return true;
     }
-    void showPanel(int accent,View body){
+    void showPanel(int accent,View body){showPanel(accent,body,true);}
+    void showPanel(int accent,View body,boolean keyboard){
+        if(!keyboard)params.softInputMode=SOFT_INPUT_ADJUST_RESIZE|SOFT_INPUT_STATE_ALWAYS_HIDDEN;
         Context c=getContext();
         int background=((android.graphics.drawable.ColorDrawable)getBackground()).getColor();
         setBackgroundColor(Color.TRANSPARENT);

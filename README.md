@@ -10,7 +10,7 @@ Play Old School RuneScape upright on Android. Switch to another app and it can r
 
 | Button | What it does |
 | --- | --- |
-| **Wiki** | Search the OSRS Wiki. Tap Recent to reopen one of your last three searches. |
+| **Wiki** | Opening Wiki reloads your last search result. Tap Recent to reopen one of your last three searches. |
 | **Notes** | Jot down your next task. Notes save automatically on your phone. |
 | **Pocket** | Black out the display and block accidental taps. Double-tap to return. |
 | **Rotation** | Release portrait mode for this session. Tap again to lock upright. |
@@ -48,4 +48,4 @@ Use Bash, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0. Set ANDROID_HO
 
 Sign build/portrait-lab-unsigned.apk with your own development key for testing. A differently signed build cannot update an existing installation. Save your notes before switching builds.
 
-Package `dk.w0bz.portrait` · Version 1.15 · Code 16 · Target SDK 35
+Package `dk.w0bz.portrait` · Version 1.16 · Code 17 · Target SDK 35
