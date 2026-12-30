@@ -10,6 +10,25 @@ import android.widget.*;
 
 class Wiki extends Panel {
     final WebView page;
+    private String restoreUrl;
+    private int restoreY;
+    private boolean closed,ready;
+    private boolean wikiUrl(String url){
+        if(url==null)return false;
+        Uri uri=Uri.parse(url);
+        return "https".equals(uri.getScheme()) && host.equals(uri.getHost());
+    }
+    private void restorePosition(int attempts){
+        if(closed || restoreUrl==null || !restoreUrl.equals(page.getUrl()))return;
+        page.scrollTo(0,restoreY);
+        if(page.getScrollY()==restoreY || attempts==0)restoreUrl=null;
+        else page.postDelayed(()->restorePosition(attempts-1),100);
+    }
+    private void savePosition(){
+        String url=page.getUrl();
+        if(!ready || restoreUrl!=null || !wikiUrl(url) || !recent.contains("q0"))return;
+        recent.edit().putString("article",url).putInt("scrollY",page.getScrollY()).apply();
+    }
     private void adjustText(int step){
         WebSettings settings=page.getSettings();
         int zoom=Math.max(60,Math.min(120,settings.getTextZoom()+step));
@@ -91,7 +110,25 @@ class Wiki extends Panel {
         page.getSettings().setAllowContentAccess(false);
         page.getSettings().setJavaScriptEnabled(false);
         page.getSettings().setGeolocationEnabled(false);
+        page.setOnTouchListener((v,e)->{
+            if(e.getActionMasked()==MotionEvent.ACTION_DOWN)restoreUrl=null;
+            return false;
+        });
         page.setWebViewClient(new WebViewClient(){
+            public void onPageStarted(WebView w,String url,Bitmap icon){
+                ready=false;
+                if(!url.equals(restoreUrl))restoreUrl=null;
+            }
+            public void onPageCommitVisible(WebView w,String url){
+                if(closed || !url.equals(w.getUrl()))return;
+                ready=true;
+                if(url.equals(restoreUrl))w.postVisualStateCallback(1,new WebView.VisualStateCallback(){
+                    public void onComplete(long id){restorePosition(15);}
+                });
+            }
+            public void onReceivedError(WebView w,WebResourceRequest request,WebResourceError error){
+                if(request.isForMainFrame())ready=false;
+            }
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 Uri u=r.getUrl();
                 return !"https".equals(u.getScheme()) || !host.equals(u.getHost());
@@ -108,7 +145,14 @@ class Wiki extends Panel {
         showPanel(0xff76e5be,page,last.isEmpty());
         if(!last.isEmpty()){
             query.setText(last);
-            loadResult(last);
+            String article=recent.getString("article",null);
+            if(wikiUrl(article)){
+                restoreUrl=article;
+                restoreY=recent.getInt("scrollY",0);
+                page.requestFocus();
+                page.loadUrl(article);
+                query.selectAll();
+            }else loadResult(last);
             return;
         }
         query.requestFocus();
@@ -119,6 +163,7 @@ class Wiki extends Panel {
         String s=query.getText().toString().trim();
         if(s.isEmpty())return;
         ime().hideSoftInputFromWindow(getWindowToken(),0);
+        restoreUrl=null;ready=false;
         remember(s);
         loadResult(s);
     }
@@ -134,6 +179,7 @@ class Wiki extends Panel {
         return true;
     }
     void close(){
+        savePosition();closed=true;
         ime().hideSoftInputFromWindow(getWindowToken(),0);
         wm.removeViewImmediate(this);
         page.destroy();

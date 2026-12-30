@@ -10,7 +10,7 @@ Play Old School RuneScape upright on Android. Switch to another app and it can r
 
 | Button | What it does |
 | --- | --- |
-| **Wiki** | Opening Wiki reloads your last search result. Tap Recent to reopen one of your last three searches. |
+| **Wiki** | Wiki reopens your last article at its saved scroll position. Tap Recent to reopen one of your last three searches. |
 | **Notes** | Jot down your next task. Notes save automatically on your phone. |
 | **Pocket** | Black out the display and block accidental taps. Double-tap to return. |
 | **Rotation** | Release portrait mode for this session. Tap again to lock upright. |
@@ -36,7 +36,7 @@ Portrait layout depends on your phone and Android version. If something overlaps
 - **Display over other apps** lets the app draw over other screens. It uses this for orientation, buttons and the touch shield.
 - **Usage access** lets it see activity changes across apps. It checks recent events locally to detect OSRS and keeps no app history.
 - **Foreground service** runs the session you start. Android may show a running service indicator.
-- **Internet** loads the OSRS Wiki. Searches go to the Wiki. The last three distinct searches are saved locally. Remove them with **Recent → Clear history**. Notes and settings stay in private app storage. Uninstalling clears them.
+- **Internet** loads the OSRS Wiki. Searches go to the Wiki. The last three distinct searches, last Wiki URL and scroll position are saved locally. Remove them with **Recent → Clear history**. Notes and settings stay in private app storage. Uninstalling clears them.
 
 Portrait Lab never asks for a RuneScape login, reads game memory or sends gameplay inputs. This is an independent project with no Jagex affiliation or endorsement.
 
@@ -50,4 +50,4 @@ Use Bash, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0. Set ANDROID_HO
 
 Sign build/portrait-lab-unsigned.apk with your own development key for testing. A differently signed build cannot update an existing installation. Save your notes before switching builds.
 
-Package `dk.w0bz.portrait` · Version 1.17 · Code 18 · Target SDK 35
+Package `dk.w0bz.portrait` · Version 1.18 · Code 19 · Target SDK 35
