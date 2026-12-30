@@ -7,15 +7,12 @@ import android.view.*;
 import android.view.inputmethod.*;
 import android.webkit.*;
 import android.widget.*;
-import static android.view.WindowManager.LayoutParams.*;
 
-class Wiki extends LinearLayout {
+class Wiki extends Panel {
     final WebView page;
     final EditText query;
-    final WindowManager wm;
     final Runnable dismiss;
     final String host="oldschool.runescape.wiki";
-    int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     TextView action(String label,Runnable task){
         TextView t=new TextView(getContext());
         t.setText(label);t.setTextColor(0xff76e5be);t.setTextSize(15);
@@ -23,8 +20,7 @@ class Wiki extends LinearLayout {
         t.setOnClickListener(v->task.run());return t;
     }
     Wiki(Context c,Runnable dismiss){
-        super(c);this.dismiss=dismiss;
-        wm=c.getSystemService(WindowManager.class);
+        super(c,"Wiki",.54f);this.dismiss=dismiss;
         setBackgroundColor(0xff102322);setOrientation(VERTICAL);
         LinearLayout row=new LinearLayout(c);
         query=new EditText(c);
@@ -53,13 +49,7 @@ class Wiki extends LinearLayout {
             }
         });
         addView(page,new LinearLayout.LayoutParams(-1,0,1));
-        android.util.DisplayMetrics m=getResources().getDisplayMetrics();
-        WindowManager.LayoutParams p=new WindowManager.LayoutParams(MATCH_PARENT,
-            Math.round(m.heightPixels*.54f),TYPE_APPLICATION_OVERLAY,FLAG_NOT_TOUCH_MODAL,PixelFormat.OPAQUE);
-        p.gravity=Gravity.TOP;
-        p.softInputMode=SOFT_INPUT_ADJUST_RESIZE|SOFT_INPUT_STATE_ALWAYS_VISIBLE;
-        p.setTitle("OSRS Wiki lookup");
-        wm.addView(this,p);
+        showPanel(0xff76e5be);
         query.requestFocus();
         query.postDelayed(()->{if(query.isAttachedToWindow())ime().showSoftInput(query,InputMethodManager.SHOW_IMPLICIT);},200);
     }

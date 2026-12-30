@@ -6,17 +6,13 @@ import android.text.*;
 import android.view.*;
 import android.view.inputmethod.*;
 import android.widget.*;
-import static android.view.WindowManager.LayoutParams.*;
 
-class Notes extends LinearLayout {
+class Notes extends Panel {
     final EditText editor;
-    final WindowManager wm;
     final Runnable dismiss;
-    int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     Notes(Context context,Runnable dismiss){
-        super(context);
+        super(context,"Notes",.46f);
         this.dismiss=dismiss;
-        wm=context.getSystemService(WindowManager.class);
         SharedPreferences store=context.getSharedPreferences("private-notes",0);
         setOrientation(VERTICAL);
         setBackgroundColor(0xff191625);
@@ -50,17 +46,7 @@ class Notes extends LinearLayout {
             public void afterTextChanged(Editable s){store.edit().putString("plan",s.toString()).apply();}
         });
         addView(editor,new LinearLayout.LayoutParams(-1,0,1));
-        TextView footer=new TextView(context);
-        footer.setText("Auto-saves on this phone");footer.setTextSize(12);
-        footer.setTextColor(0xffc7b5e3);footer.setPadding(0,dp(8),0,0);
-        addView(footer);
-        WindowManager.LayoutParams p=new WindowManager.LayoutParams(MATCH_PARENT,
-            Math.round(getResources().getDisplayMetrics().heightPixels*.46f),
-            TYPE_APPLICATION_OVERLAY,FLAG_NOT_TOUCH_MODAL,PixelFormat.OPAQUE);
-        p.gravity=Gravity.TOP;
-        p.softInputMode=SOFT_INPUT_ADJUST_RESIZE|SOFT_INPUT_STATE_ALWAYS_VISIBLE;
-        p.setTitle("OSRS Notes");
-        wm.addView(this,p);
+        showPanel(0xffd0b4ff);
         editor.requestFocus();
         editor.postDelayed(()->{if(editor.isAttachedToWindow())ime().showSoftInput(editor,InputMethodManager.SHOW_IMPLICIT);},200);
     }

@@ -17,6 +17,8 @@ Play Old School RuneScape upright on Android. Switch to another app and it can r
 
 Turn each button on or off separately. You can also hide them while typing.
 
+Drag the lower-right corner of Wiki or Notes to resize it. The bottom slider adjusts opacity from 30% to 100%. Each window remembers its own opacity and separate portrait and landscape sizes.
+
 **Pocket leaves the phone awake and unlocked.** Anyone can double-tap to return. It uses battery and cannot prevent inactivity logout or disconnects.
 
 ## First session
@@ -46,4 +48,4 @@ Use Bash, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0. Set ANDROID_HO
 
 Sign build/portrait-lab-unsigned.apk with your own development key for testing. A differently signed build cannot update an existing installation. Save your notes before switching builds.
 
-Package `dk.w0bz.portrait` · Version 1.13 · Code 14 · Target SDK 35
+Package `dk.w0bz.portrait` · Version 1.14 · Code 15 · Target SDK 35
