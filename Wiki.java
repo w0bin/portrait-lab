@@ -47,6 +47,7 @@ class Wiki extends Panel {
             bar.addView(control,dp(48),dp(48));
         }
     }
+    private static final int HISTORY_LIMIT=10;
     final LinearLayout history;
     final android.content.SharedPreferences recent;
     void toggleHistory(){
@@ -55,23 +56,28 @@ class Wiki extends Panel {
         }
         ime().hideSoftInputFromWindow(getWindowToken(),0);
         history.removeAllViews();
-        for(int i=0;i<3;i++){
+        ScrollView scroll=new ScrollView(getContext());
+        LinearLayout items=new LinearLayout(getContext());
+        items.setOrientation(VERTICAL);
+        scroll.addView(items,-1,-2);
+        history.addView(scroll,new LayoutParams(-1,0,1));
+        for(int i=0;i<HISTORY_LIMIT;i++){
             String term=recent.getString("q"+i,"");
             if(term.isEmpty())break;
             TextView item=action(term,()->{query.setText(term);search();});
             item.setSingleLine(true);item.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            history.addView(item,new LayoutParams(-1,0,1));
+            items.addView(item,-1,dp(48));
         }
-        boolean empty=history.getChildCount()==0;
+        boolean empty=items.getChildCount()==0;
         history.addView(action(empty?"No recent searches":"Clear history",()->{
             recent.edit().clear().apply();toggleHistory();
-        }),-1,dp(40));
+        }),-1,dp(48));
         page.setVisibility(GONE);history.setVisibility(VISIBLE);
     }
     void remember(String term){
         android.content.SharedPreferences.Editor edit=recent.edit().clear().putString("q0",term);
         int next=1;
-        for(int i=0;i<3 && next<3;i++){
+        for(int i=0;i<HISTORY_LIMIT && next<HISTORY_LIMIT;i++){
             String previous=recent.getString("q"+i,"");
             if(!previous.isEmpty()&&!previous.equalsIgnoreCase(term))edit.putString("q"+next++,previous);
         }
