@@ -14,7 +14,11 @@ abstract class Panel extends LinearLayout {
     private final WindowManager.LayoutParams params;
     private int widthLimit,heightLimit;
     private float startX,startY;
-    private int startWidth,startHeight;
+    private int startWidth,startHeight,startTop;
+    private View top;
+    private SeekBar slider;
+    private float lastTapX,lastTapY;
+    private long lastTap;
     private String mode;
 
     Panel(Context context,String name,float height){
@@ -35,12 +39,16 @@ abstract class Panel extends LinearLayout {
         widthLimit=m.widthPixels;
         heightLimit=m.heightPixels;
         mode=widthLimit>heightLimit?"wide":"tall";
+        params.y=Math.round(heightLimit*prefs.getFloat(mode+"Y",0));
         size(Math.round(widthLimit*prefs.getFloat(mode+"W",1f)),
              Math.round(heightLimit*prefs.getFloat(mode+"H",initialHeight)));
     }
     private void size(int w,int h){
-        params.width=Math.min(widthLimit,Math.max(dp(248),w));
-        params.height=Math.min(heightLimit,Math.max(dp(184),h));
+        params.width=Math.min(widthLimit,Math.max(dp(294),w));
+        int bottom=heightLimit-dp(82);
+        if(bottom<dp(300))bottom=heightLimit;
+        params.height=Math.min(bottom,Math.max(dp(300),h));
+        params.y=Math.max(0,Math.min(params.y,bottom-params.height));
     }
     @Override protected void onConfigurationChanged(Configuration configuration){
         super.onConfigurationChanged(configuration);
@@ -51,44 +59,81 @@ abstract class Panel extends LinearLayout {
         switch(event.getActionMasked()){
             case MotionEvent.ACTION_DOWN:
                 startX=event.getRawX();startY=event.getRawY();
-                startWidth=getWidth();startHeight=getHeight();
+                startTop=params.y;startWidth=getWidth();startHeight=getHeight();
                 break;
             case MotionEvent.ACTION_MOVE:
             case MotionEvent.ACTION_UP:
-                size(startWidth+Math.round(event.getRawX()-startX),
-                     startHeight+Math.round(event.getRawY()-startY));
+                int dy=Math.round(event.getRawY()-startY);
+                if(v==top){
+                    int bottom=startTop+startHeight;
+                    params.y=Math.max(0,Math.min(bottom-dp(300),startTop+dy));
+                    size(startWidth,bottom-params.y);
+                    if(event.getActionMasked()==MotionEvent.ACTION_UP &&
+                       Math.hypot(event.getRawX()-startX,dy)<dp(8)){
+                        long now=event.getEventTime();
+                        if(now-lastTap<ViewConfiguration.getDoubleTapTimeout() &&
+                           Math.hypot(startX-lastTapX,startY-lastTapY)<dp(48)){
+                            params.y=0;
+                            size(widthLimit,Math.round(heightLimit*initialHeight));
+                            slider.setProgress(100);
+                            lastTap=0;
+                        }else{
+                            lastTap=now;lastTapX=startX;lastTapY=startY;
+                        }
+                    }
+                }else{
+                    size(startWidth+Math.round(event.getRawX()-startX),startHeight+dy);
+                    params.height=Math.min(params.height,heightLimit-startTop-
+                        (heightLimit-dp(82)>=dp(300)?dp(82):0));
+                    params.y=startTop;
+                }
                 wm.updateViewLayout(this,params);
                 if(event.getActionMasked()==MotionEvent.ACTION_UP)
-                    prefs.edit().putFloat(mode+"W",(float)params.width/widthLimit)
+                    prefs.edit().putFloat(mode+"Y",(float)params.y/heightLimit).putFloat(mode+"W",(float)params.width/widthLimit)
                         .putFloat(mode+"H",(float)params.height/heightLimit).apply();
                 break;
         }
         return true;
     }
-    void showPanel(int accent){
+    void showPanel(int accent,View body){
         Context c=getContext();
+        int background=((android.graphics.drawable.ColorDrawable)getBackground()).getColor();
+        setBackgroundColor(Color.TRANSPARENT);
+        getChildAt(0).setBackgroundColor(background);
+        top=new View(c){
+            protected void onDraw(Canvas canvas){
+                Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+                paint.setColor(accent);
+                float mid=getWidth()/2f;
+                canvas.drawRoundRect(mid-dp(26),dp(11),mid+dp(26),dp(15),dp(2),dp(2),paint);
+            }
+        };
+        top.setBackgroundColor(background);
+        top.setContentDescription("Drag top edge to resize. Double tap to reset.");
+        top.setOnTouchListener(this::resize);
+        addView(top,0,new LayoutParams(-1,dp(28)));
         LinearLayout bar=new LinearLayout(c);
+        bar.setBackgroundColor(background);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         TextView label=new TextView(c);
         label.setTextColor(accent);label.setTextSize(12);label.setGravity(Gravity.CENTER);
         bar.addView(label,dp(52),-1);
-        SeekBar opacity=new SeekBar(c);
+        SeekBar opacity=slider=new SeekBar(c);
         opacity.setContentDescription("Window opacity");
         opacity.setMax(100);opacity.setMin(30);
         int value=prefs.getInt("opacity",100);
         opacity.setProgress(value);
         label.setText(value+"%");
-        params.alpha=value/100f;
+        body.setAlpha(value/100f);
         android.content.res.ColorStateList tint=android.content.res.ColorStateList.valueOf(accent);
         opacity.setThumbTintList(tint);opacity.setProgressTintList(tint);
         opacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onStartTrackingTouch(SeekBar s){}
             public void onStopTrackingTouch(SeekBar s){}
             public void onProgressChanged(SeekBar s,int percent,boolean user){
-                if(!user)return;
+
                 label.setText(percent+"%");
-                params.alpha=percent/100f;
-                wm.updateViewLayout(Panel.this,params);
+                body.setAlpha(percent/100f);
                 prefs.edit().putInt("opacity",percent).apply();
             }
         });

@@ -16,10 +16,10 @@ class Notes extends Panel {
         SharedPreferences store=context.getSharedPreferences("private-notes",0);
         setOrientation(VERTICAL);
         setBackgroundColor(0xff191625);
-        setPadding(dp(16),dp(4),dp(16),dp(12));
+
         LinearLayout row=new LinearLayout(context);
         TextView heading=new TextView(context);
-        heading.setText("Notes");
+        heading.setPadding(dp(12),0,0,0);heading.setText("Notes");
         heading.setTextSize(20);heading.setTextColor(Color.WHITE);
         heading.setTypeface(Typeface.DEFAULT_BOLD);heading.setGravity(Gravity.CENTER_VERTICAL);
         row.addView(heading,new LinearLayout.LayoutParams(0,-1,1));
@@ -46,7 +46,7 @@ class Notes extends Panel {
             public void afterTextChanged(Editable s){store.edit().putString("plan",s.toString()).apply();}
         });
         addView(editor,new LinearLayout.LayoutParams(-1,0,1));
-        showPanel(0xffd0b4ff);
+        showPanel(0xffd0b4ff,editor);
         editor.requestFocus();
         editor.postDelayed(()->{if(editor.isAttachedToWindow())ime().showSoftInput(editor,InputMethodManager.SHOW_IMPLICIT);},200);
     }

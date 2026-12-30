@@ -10,6 +10,36 @@ import android.widget.*;
 
 class Wiki extends Panel {
     final WebView page;
+    final LinearLayout history;
+    final android.content.SharedPreferences recent;
+    void toggleHistory(){
+        if(history.getVisibility()==VISIBLE){
+            history.setVisibility(GONE);page.setVisibility(VISIBLE);return;
+        }
+        ime().hideSoftInputFromWindow(getWindowToken(),0);
+        history.removeAllViews();
+        for(int i=0;i<3;i++){
+            String term=recent.getString("q"+i,"");
+            if(term.isEmpty())break;
+            TextView item=action(term,()->{query.setText(term);search();});
+            item.setSingleLine(true);item.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            history.addView(item,new LayoutParams(-1,0,1));
+        }
+        boolean empty=history.getChildCount()==0;
+        history.addView(action(empty?"No recent searches":"Clear history",()->{
+            recent.edit().clear().apply();toggleHistory();
+        }),-1,dp(40));
+        page.setVisibility(GONE);history.setVisibility(VISIBLE);
+    }
+    void remember(String term){
+        android.content.SharedPreferences.Editor edit=recent.edit().clear().putString("q0",term);
+        int next=1;
+        for(int i=0;i<3 && next<3;i++){
+            String previous=recent.getString("q"+i,"");
+            if(!previous.isEmpty()&&!previous.equalsIgnoreCase(term))edit.putString("q"+next++,previous);
+        }
+        edit.apply();
+    }
     final EditText query;
     final Runnable dismiss;
     final String host="oldschool.runescape.wiki";
@@ -23,6 +53,10 @@ class Wiki extends Panel {
         super(c,"Wiki",.54f);this.dismiss=dismiss;
         setBackgroundColor(0xff102322);setOrientation(VERTICAL);
         LinearLayout row=new LinearLayout(c);
+        recent=c.getSharedPreferences("wiki-history",0);
+        history=new LinearLayout(c);
+        history.setBackgroundColor(0xff102322);
+        history.setOrientation(VERTICAL);history.setVisibility(GONE);
         query=new EditText(c);
         query.setHint("Search OSRS Wiki");query.setHintTextColor(0xffaccbc2);
         query.setSingleLine(true);query.setTextColor(Color.WHITE);query.setTextSize(16);
@@ -30,6 +64,7 @@ class Wiki extends Panel {
         query.setOnEditorActionListener((v,id,event)->{search();return true;});
         row.addView(query,new LinearLayout.LayoutParams(0,-1,1));
         row.addView(action("Go",this::search),dp(48),-1);
+        row.addView(action("Recent",this::toggleHistory),dp(66),-1);
         row.addView(action("Close",dismiss),dp(60),-1);
         addView(row,-1,dp(52));
         page=new WebView(c);
@@ -49,7 +84,8 @@ class Wiki extends Panel {
             }
         });
         addView(page,new LinearLayout.LayoutParams(-1,0,1));
-        showPanel(0xff76e5be);
+        addView(history,new LayoutParams(-1,0,1));
+        showPanel(0xff76e5be,page);
         query.requestFocus();
         query.postDelayed(()->{if(query.isAttachedToWindow())ime().showSoftInput(query,InputMethodManager.SHOW_IMPLICIT);},200);
     }
@@ -58,12 +94,15 @@ class Wiki extends Panel {
         String s=query.getText().toString().trim();
         if(s.isEmpty())return;
         ime().hideSoftInputFromWindow(getWindowToken(),0);
+        remember(s);
+        history.setVisibility(GONE);page.setVisibility(VISIBLE);
+        page.requestFocus();
         page.loadUrl("https://"+host+"/w/Special:Search?search="+Uri.encode(s));
         query.selectAll();
     }
     public boolean dispatchKeyEvent(KeyEvent e){
         if(e.getKeyCode()!=KeyEvent.KEYCODE_BACK)return super.dispatchKeyEvent(e);
-        if(e.getAction()==KeyEvent.ACTION_UP){if(page.canGoBack())page.goBack();else dismiss.run();}
+        if(e.getAction()==KeyEvent.ACTION_UP){if(history.getVisibility()==VISIBLE)toggleHistory();else if(page.canGoBack())page.goBack();else dismiss.run();}
         return true;
     }
     void close(){

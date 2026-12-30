@@ -10,14 +10,14 @@ Play Old School RuneScape upright on Android. Switch to another app and it can r
 
 | Button | What it does |
 | --- | --- |
-| **Wiki** | Search the OSRS Wiki without switching apps. |
+| **Wiki** | Search the OSRS Wiki. Tap Recent to reopen one of your last three searches. |
 | **Notes** | Jot down your next task. Notes save automatically on your phone. |
 | **Pocket** | Black out the display and block accidental taps. Double-tap to return. |
 | **Rotation** | Release portrait mode for this session. Tap again to lock upright. |
 
 Turn each button on or off separately. You can also hide them while typing.
 
-Drag the lower-right corner of Wiki or Notes to resize it. The bottom slider adjusts opacity from 30% to 100%. Each window remembers its own opacity and separate portrait and landscape sizes.
+Drag the top handle or lower-right corner to resize Wiki or Notes. Double-tap the top handle to restore default size and full opacity. The bottom slider adjusts content opacity from 30% to 100%. Each window remembers its own opacity and separate portrait and landscape sizes.
 
 **Pocket leaves the phone awake and unlocked.** Anyone can double-tap to return. It uses battery and cannot prevent inactivity logout or disconnects.
 
@@ -34,7 +34,7 @@ Portrait layout depends on your phone and Android version. If something overlaps
 - **Display over other apps** lets the app draw over other screens. It uses this for orientation, buttons and the touch shield.
 - **Usage access** lets it see activity changes across apps. It checks recent events locally to detect OSRS and keeps no app history.
 - **Foreground service** runs the session you start. Android may show a running service indicator.
-- **Internet** loads the OSRS Wiki. Searches go to the Wiki. Notes and settings stay in private app storage. Uninstalling clears them.
+- **Internet** loads the OSRS Wiki. Searches go to the Wiki. The last three distinct searches are saved locally. Remove them with **Recent → Clear history**. Notes and settings stay in private app storage. Uninstalling clears them.
 
 Portrait Lab never asks for a RuneScape login, reads game memory or sends gameplay inputs. This is an independent project with no Jagex affiliation or endorsement.
 
@@ -48,4 +48,4 @@ Use Bash, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0. Set ANDROID_HO
 
 Sign build/portrait-lab-unsigned.apk with your own development key for testing. A differently signed build cannot update an existing installation. Save your notes before switching builds.
 
-Package `dk.w0bz.portrait` · Version 1.14 · Code 15 · Target SDK 35
+Package `dk.w0bz.portrait` · Version 1.15 · Code 16 · Target SDK 35
