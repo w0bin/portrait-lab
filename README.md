@@ -1,20 +1,48 @@
 # Portrait Lab
 
-An independent Android companion for Old School RuneScape. Start a session to keep OSRS upright, open the Wiki, write local notes or shield the display from touches. Stop the session from Portrait Lab. Pocket mode leaves the phone awake and unlocked. It does not prevent game inactivity logout.
+Play Old School RuneScape upright on Android. Switch to another app and it can rotate normally again.
 
-## Stable baseline
+**[Download the signed APK](https://github.com/w0bin/portrait-lab/releases/latest)** · Android 8+ · [Report a problem](https://github.com/w0bin/portrait-lab/issues)
 
-Version 1.11, package `dk.w0bz.portrait`, version code 12. Android 8 or later. This repository preserves the 1.11 app. Experimental 1.12 variants, signing credentials and emulator-only game fixtures are excluded. This project is unaffiliated with Jagex.
+<img src="docs/settings.png" width="260" alt="Session options and individual button switches"> <img src="docs/permissions.png" width="260" alt="Permission controls and explanations">
 
-## Build locally
+## Three optional buttons
 
-Use Bash, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0. Set `ANDROID_HOME` to the SDK root and run `./build.sh`. The output is an unsigned APK for inspection. Target SDK is still 35. For a test install sign with a development key on a spare device. A different signing certificate cannot update an existing installation. Uninstalling clears private notes.
+| Button | What it does |
+| --- | --- |
+| **Wiki** | Search the OSRS Wiki without switching apps. |
+| **Notes** | Jot down your next task. Notes save automatically on your phone. |
+| **Pocket** | Black out the display and block accidental taps. Double-tap to return. |
 
-## Access and data
+Turn each button on or off separately. You can also hide them while typing.
 
-- Display over other apps draws the controls, orientation window and touch shield.
-- Usage access checks recent activity transitions to detect OSRS. Version 1.11 queries events across apps and processes them locally. It does not persist an app history.
-- Foreground service permissions keep the user-started session running. No notification permission is requested.
-- Internet access loads the Wiki. Search terms are sent to the Wiki. Notes and preferences stay in Android private storage.
+**Pocket leaves the phone awake and unlocked.** Anyone can double-tap to return. It uses battery and cannot prevent inactivity logout or disconnects.
 
-See [Google Play checklist](PLAY.md) before preparing a store release.
+## First session
+
+1. Install the APK from [Releases](https://github.com/w0bin/portrait-lab/releases). Android may ask you to allow installs from your browser. Review the source and permissions before deciding.
+2. Open **Portrait Lab → Permissions**. Allow **Display over other apps** and **Usage access** for the default setup.
+3. Choose your buttons and tap **Start & open OSRS**. Return to Portrait Lab to **Stop session**.
+
+Portrait layout depends on your phone and Android version. If something overlaps, please include your phone model, Android version and the affected button in your report. Hide your username and chat in screenshots.
+
+## What can it access?
+
+- **Display over other apps** lets the app draw over other screens. It uses this for orientation, buttons and the touch shield.
+- **Usage access** lets it see activity changes across apps. It checks recent events locally to detect OSRS and keeps no app history.
+- **Foreground service** runs the session you start. Android may show a running service indicator.
+- **Internet** loads the OSRS Wiki. Searches go to the Wiki. Notes and settings stay in private app storage. Uninstalling clears them.
+
+Portrait Lab never asks for a RuneScape login, reads game memory or sends gameplay inputs. This is an independent project with no Jagex affiliation or endorsement.
+
+## Build from source
+
+Use Bash, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0. Set ANDROID_HOME to your SDK directory.
+
+```sh
+./build.sh
+```
+
+Sign build/portrait-lab-unsigned.apk with your own development key for testing. A differently signed build cannot update an existing installation. Save your notes before switching builds.
+
+Package `dk.w0bz.portrait` · Version 1.11 · Code 12 · Target SDK 35
