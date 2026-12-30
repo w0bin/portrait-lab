@@ -6,13 +6,14 @@ Play Old School RuneScape upright on Android. Switch to another app and it can r
 
 <img src="docs/gameplay.jpg" width="257" alt="OSRS in Al Kharid with Pocket, Wiki and Notes below the game"> <img src="docs/settings.png" width="260" alt="Session options and individual button switches"> <img src="docs/permissions.png" width="260" alt="Permission controls and explanations">
 
-## Three optional buttons
+## Four optional buttons
 
 | Button | What it does |
 | --- | --- |
 | **Wiki** | Search the OSRS Wiki without switching apps. |
 | **Notes** | Jot down your next task. Notes save automatically on your phone. |
 | **Pocket** | Black out the display and block accidental taps. Double-tap to return. |
+| **Rotation** | Release portrait mode for this session. Tap again to lock upright. |
 
 Turn each button on or off separately. You can also hide them while typing.
 
@@ -45,4 +46,4 @@ Use Bash, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0. Set ANDROID_HO
 
 Sign build/portrait-lab-unsigned.apk with your own development key for testing. A differently signed build cannot update an existing installation. Save your notes before switching builds.
 
-Package `dk.w0bz.portrait` · Version 1.11 · Code 12 · Target SDK 35
+Package `dk.w0bz.portrait` · Version 1.13 · Code 14 · Target SDK 35

@@ -67,6 +67,7 @@ public class Main extends Activity {
   option("Pocket","pocket",old);
   option("Wiki","wiki",old);
   option("Notes","notes",old);
+  option("Rotation shortcut","rotation",old);
   option("Hide buttons while typing","keyboard",true);
   if(prefs.getBoolean("pocket",old))text("Pocket keeps your phone awake and unlocked. Double-tap the black screen to return.",14,0xffffcb92,18);
   text("Return here to stop the session. Turning off Notes keeps your saved text.",13,0xffb5cfc9,12);

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the original 1.11 APK payload. No production credentials are used.
+# Build the current APK payload. No production credentials are used.
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${ANDROID_HOME:?Set ANDROID_HOME to the Android SDK directory}"

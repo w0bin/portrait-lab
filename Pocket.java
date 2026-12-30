@@ -15,15 +15,19 @@ class Pocket extends android.widget.Button {
     Pocket(Context context,int index,int slot,int count,Runnable action){
         super(context);
         boolean wiki=index==1, notes=index==2;
-        String key=notes?"Notes":wiki?"Wiki":"Pocket";
+        boolean rotate=index==3;
+        String key=rotate?"Rotation":notes?"Notes":wiki?"Wiki":"Pocket";
         WindowManager wm=context.getSystemService(WindowManager.class);
         android.util.DisplayMetrics m=new android.util.DisplayMetrics();
         wm.getDefaultDisplay().getRealMetrics(m);
         int width=Math.min(m.widthPixels,m.heightPixels),height=Math.max(m.widthPixels,m.heightPixels);
-        int w=Math.min(dp(112),(width-dp(28))/3),h=dp(48);
+        boolean shortcut=(Lock.mask(context)&8)!=0;
+        int gap=dp(8), h=dp(48), labels=count-(shortcut?1:0);
+        int regular=Math.min(dp(112),(width-dp(12)-gap*(count-1)-(shortcut?h:0))/Math.max(1,labels));
+        int row=labels*regular+(shortcut?h:0)+gap*(count-1);
+        int w=rotate?h:regular;
         int margin=dp(24);
         if(android.os.Build.VERSION.SDK_INT>=30) margin=Math.max(margin,wm.getMaximumWindowMetrics().getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom+dp(4));
-        int maxX=width-w, maxY=height-h-margin;
         WindowManager.LayoutParams p=new WindowManager.LayoutParams(w,h,TYPE_APPLICATION_OVERLAY,FLAG_NOT_FOCUSABLE|FLAG_ALT_FOCUSABLE_IM|FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT);
         if(android.os.Build.VERSION.SDK_INT>=30){
             p.setFitInsetsTypes(0);
@@ -31,7 +35,7 @@ class Pocket extends android.widget.Button {
         }
         p.gravity=Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL;
         p.setTitle(key+" button");
-        p.x=(2*slot-count+1)*(w+dp(8))/2;
+        p.x=slot*(regular+gap)+(w-row)/2;
         p.y=Math.max(margin,Math.round(height*.055f)-h/2);
         setStateListAnimator(null);
         setPadding(0,0,0,0);
@@ -48,7 +52,10 @@ class Pocket extends android.widget.Button {
         bg.setStroke(dp(1),notes?0xff8166b5:wiki?0xff956b33:0xff367d6b);
         bg.setCornerRadius(dp(16));
         setBackground(bg);
-        if(w<dp(90)){
+        if(rotate){
+            setText("");
+            setPadding(dp(12),0,0,0);
+        } else if(w<dp(90)){
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,12);
             setCompoundDrawablesWithIntrinsicBounds(null,new Glyph(index,dp(19)),null,null);
             setCompoundDrawablePadding(dp(2));
@@ -63,13 +70,26 @@ class Pocket extends android.widget.Button {
         wm.addView(this,p);
     }
 
+    private Boolean locked;
+    void showRotation(boolean portrait){
+        if(locked!=null && locked==portrait)return;
+        locked=portrait;
+        String action=portrait?"Unlock rotation":"Lock portrait";
+        setContentDescription(action);
+        setTooltipText(action);
+        GradientDrawable bg=(GradientDrawable)getBackground();
+        bg.setColor(portrait?0xff152a42:0xff25303a);
+        bg.setStroke(dp(1),portrait?0xff569deb:0xff85949e);
+        setCompoundDrawablesWithIntrinsicBounds(new Glyph(portrait?3:4,dp(24)),null,null,null);
+    }
+
     private static class Glyph extends android.graphics.drawable.Drawable {
         final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG);
         final int kind;
         final int size;
         Glyph(int kind,int size){
             this.kind=kind;this.size=size;
-            ink.setColor(kind==2?0xffc7a6ff:kind==1?0xffffc363:0xff64e6bb);
+            ink.setColor(kind>=3?0xffacdaff:kind==2?0xffc7a6ff:kind==1?0xffffc363:0xff64e6bb);
             ink.setStyle(Paint.Style.STROKE);
             ink.setStrokeWidth(1.9f);
             ink.setStrokeJoin(Paint.Join.ROUND);
@@ -77,7 +97,14 @@ class Pocket extends android.widget.Button {
         }
         public void draw(Canvas c){
             c.save();c.translate(getBounds().left,getBounds().top);c.scale(size/24f,size/24f);
-            if(kind==2){
+            if(kind>=3){
+                c.drawArc(2,2,22,22,205,125,false,ink);
+                c.drawLine(20.66f,7,20,2,ink); c.drawLine(20.66f,7,16,7,ink);
+                c.drawArc(2,2,22,22,25,125,false,ink);
+                c.drawLine(3.34f,17,4,22,ink); c.drawLine(3.34f,17,8,17,ink);
+                if(kind==4)c.rotate(90,12,12);
+                c.drawRoundRect(9,7,15,17,1,1,ink);
+            }else if(kind==2){
                 c.drawRoundRect(4,3,20,21,3,3,ink);
                 c.drawLine(8,8,16,8,ink);c.drawLine(8,12,16,12,ink);c.drawLine(8,16,12,16,ink);
             }else if(kind==1){
