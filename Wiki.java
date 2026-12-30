@@ -10,6 +10,24 @@ import android.widget.*;
 
 class Wiki extends Panel {
     final WebView page;
+    private void adjustText(int step){
+        WebSettings settings=page.getSettings();
+        int zoom=Math.max(60,Math.min(120,settings.getTextZoom()+step));
+        settings.setTextZoom(zoom);
+        getContext().getSharedPreferences("wiki-display",0).edit().putInt("zoom",zoom).apply();
+        if(feedback!=null)feedback.cancel();
+        feedback=Toast.makeText(getContext(),"Wiki text  "+zoom+"%",Toast.LENGTH_SHORT);
+        feedback.show();
+    }
+    private Toast feedback;
+    @Override void addReadingControls(LinearLayout bar){
+        for(int step:new int[]{-10,10}){
+            TextView control=action(step<0?"A−":"A+",()->adjustText(step));
+            control.setContentDescription(step<0?"Smaller Wiki text":"Larger Wiki text");
+            control.setTextSize(step<0?15:18);
+            bar.addView(control,dp(48),dp(48));
+        }
+    }
     final LinearLayout history;
     final android.content.SharedPreferences recent;
     void toggleHistory(){
@@ -68,6 +86,7 @@ class Wiki extends Panel {
         row.addView(action("Close",dismiss),dp(60),-1);
         addView(row,-1,dp(52));
         page=new WebView(c);
+        page.getSettings().setTextZoom(c.getSharedPreferences("wiki-display",0).getInt("zoom",80));
         page.getSettings().setAllowFileAccess(false);
         page.getSettings().setAllowContentAccess(false);
         page.getSettings().setJavaScriptEnabled(false);

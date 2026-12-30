@@ -17,6 +17,8 @@ Play Old School RuneScape upright on Android. Switch to another app and it can r
 
 Turn each button on or off separately. You can also hide them while typing.
 
+Wiki starts at 80% text size. Use **A−** and **A+** to adjust it from 60% to 120%. The app remembers your choice.
+
 Drag the top handle or lower-right corner to resize Wiki or Notes. Double-tap the top handle to restore default size and full opacity. The bottom slider adjusts content opacity from 30% to 100%. Each window remembers its own opacity and separate portrait and landscape sizes.
 
 **Pocket leaves the phone awake and unlocked.** Anyone can double-tap to return. It uses battery and cannot prevent inactivity logout or disconnects.
@@ -48,4 +50,4 @@ Use Bash, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0. Set ANDROID_HO
 
 Sign build/portrait-lab-unsigned.apk with your own development key for testing. A differently signed build cannot update an existing installation. Save your notes before switching builds.
 
-Package `dk.w0bz.portrait` · Version 1.16 · Code 17 · Target SDK 35
+Package `dk.w0bz.portrait` · Version 1.17 · Code 18 · Target SDK 35

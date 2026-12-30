@@ -95,6 +95,7 @@ abstract class Panel extends LinearLayout {
         }
         return true;
     }
+    void addReadingControls(LinearLayout bar){}
     void showPanel(int accent,View body){showPanel(accent,body,true);}
     void showPanel(int accent,View body,boolean keyboard){
         if(!keyboard)params.softInputMode=SOFT_INPUT_ADJUST_RESIZE|SOFT_INPUT_STATE_ALWAYS_HIDDEN;
@@ -140,6 +141,7 @@ abstract class Panel extends LinearLayout {
             }
         });
         bar.addView(opacity,new LayoutParams(0,-1,1));
+        addReadingControls(bar);
         View grip=new View(c){
             final Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);
             protected void onDraw(Canvas canvas){
