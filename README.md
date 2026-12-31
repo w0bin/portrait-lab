@@ -6,7 +6,7 @@ Play Old School RuneScape upright on Android. Switch to another app and it can r
 
 <img src="docs/gameplay.jpg" width="257" alt="OSRS in Al Kharid with Pocket, Wiki and Notes below the game"> <img src="docs/settings.png" width="260" alt="Session options and individual button switches"> <img src="docs/permissions.png" width="260" alt="Permission controls and explanations">
 
-## Optional buttons
+## Four optional buttons
 
 | Button | What it does |
 | --- | --- |
@@ -14,8 +14,6 @@ Play Old School RuneScape upright on Android. Switch to another app and it can r
 | **Notes** | Jot down your next task. Notes save automatically on your phone. |
 | **Pocket** | Black out the display and block accidental taps. Double-tap to return. |
 | **Rotation** | Release portrait mode for this session. Tap again to lock upright. |
-
-| **Magnifier** | Open a movable 2× Android lens near the inventory. Tap again to dismiss. |
 
 Turn each button on or off separately. You can also hide them while typing.
 
@@ -25,11 +23,11 @@ Drag the top handle or lower-right corner to resize Wiki or Notes. Double-tap th
 
 **Pocket leaves the phone awake and unlocked.** Anyone can double-tap to return. It uses battery and cannot prevent inactivity logout or disconnects.
 
-## Inventory magnifier
+## Inventory zoom
 
-On Android 13+ phones with window magnification, enable **Inventory magnifier · 2× → Set up magnifier → Portrait Lab magnifier**. Tap the pink magnifying glass in OSRS. Drag the handle to reposition it. Its initial position is estimated from the screen size. Test taps on an unimportant item first.
+Use **Inventory zoom → Open Android accessibility settings → Magnification**. Enable the system shortcut and select partial screen where supported. Use the shortcut in OSRS, move the lens over the inventory and pinch to zoom. [Android magnification instructions](https://support.google.com/accessibility/android/answer/6006949)
 
-This is optional and off by default. Android shows a broad Accessibility warning. The service requests control of system magnification only. It does not retrieve window contents, take screenshots or perform gestures. Turn it off in Android Accessibility settings to revoke access. You can also use [Android’s own magnification shortcut](https://support.google.com/accessibility/android/answer/6006949) without granting the app this access.
+Version 1.22 removes the optional Accessibility service and in-game lens button introduced in 1.21. Install the update over your existing version to retain local data. Keep Google Play Protect enabled.
 
 ## Wiki guides
 
@@ -69,4 +67,4 @@ The build uses curl and sha256sum to fetch and verify [jsoup](https://jsoup.org/
 
 Sign build/portrait-lab-unsigned.apk with your own development key for testing. A differently signed build cannot update an existing installation. Save your notes before switching builds.
 
-Package `dk.w0bz.portrait` · Version 1.21 · Code 22 · Target SDK 35
+Package `dk.w0bz.portrait` · Version 1.22 · Code 23 · Target SDK 35

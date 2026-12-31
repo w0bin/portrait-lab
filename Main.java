@@ -69,16 +69,15 @@ public class Main extends Activity {
   option("Notes","notes",old);
   option("Rotation shortcut","rotation",old);
   option("Hide buttons while typing","keyboard",true);
-  if(Lens.supported(this)){
-   option("Inventory magnifier · 2×","lens",false);
-   if(prefs.getBoolean("lens",false)){
-    text("Android shows a full control warning. This optional Accessibility service controls magnification without reading the screen or sending taps. Enable Portrait Lab magnifier, then tap the lens in OSRS. Tap again to dismiss.",14,0xffc2d6d1,8);
-    action(Lens.available()?"Manage magnifier access":"Set up magnifier",0xffa5d4ff,
-      ()->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
-   }
-  }
   if(prefs.getBoolean("pocket",old))text("Pocket keeps your phone awake and unlocked. Double-tap the black screen to return.",14,0xffffcb92,18);
   text("Return here to stop the session. Turning off Notes keeps your saved text.",13,0xffb5cfc9,12);
+  text("INVENTORY ZOOM",12,0xff76e5be,24).setLetterSpacing(.12f);
+  text("In Android settings, select Magnification. Turn on its shortcut and choose partial screen if available. Use the shortcut in OSRS, then drag the lens over your inventory.",14,0xffc2d6d1,8);
+  text("Android controls zoom. Portrait Lab needs no Accessibility access.",13,0xffb5cfc9,8);
+  action("Open Android accessibility settings",0xffa5d4ff,()->{
+   try{startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));}
+   catch(ActivityNotFoundException missing){startActivity(new Intent(Settings.ACTION_SETTINGS));}
+  });
  }
  void option(String label,String key,boolean fallback){
   SharedPreferences prefs=getSharedPreferences("controls",0);
@@ -90,7 +89,6 @@ public class Main extends Activity {
   toggle.setTrackTintList(android.content.res.ColorStateList.valueOf(toggle.isChecked()?0xff387b67:0xff475653));
   toggle.setOnCheckedChangeListener((v,checked)->{
    prefs.edit().putBoolean(key,checked).apply();
-   if("lens".equals(key) && !checked)Lens.disable();
    if(Lock.active)startService(new Intent(this,Lock.class).setAction("refresh"));
    ScrollView sc=(ScrollView)box.getParent();
    int offset=sc.getScrollY();

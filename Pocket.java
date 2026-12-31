@@ -15,17 +15,17 @@ class Pocket extends android.widget.Button {
     Pocket(Context context,int index,int slot,int count,Runnable action){
         super(context);
         boolean wiki=index==1, notes=index==2;
-        boolean rotate=index==3,lens=index==5;
-        String key=lens?"Magnify inventory":rotate?"Rotation":notes?"Notes":wiki?"Wiki":"Pocket";
+        boolean rotate=index==3;
+        String key=rotate?"Rotation":notes?"Notes":wiki?"Wiki":"Pocket";
         WindowManager wm=context.getSystemService(WindowManager.class);
         android.util.DisplayMetrics m=new android.util.DisplayMetrics();
         wm.getDefaultDisplay().getRealMetrics(m);
         int width=Math.min(m.widthPixels,m.heightPixels),height=Math.max(m.widthPixels,m.heightPixels);
-        int icons=Integer.bitCount(Lock.mask(context)&24);
-        int gap=dp(8), h=dp(48), labels=count-icons;
-        int regular=Math.min(dp(112),(width-dp(12)-gap*(count-1)-icons*h)/Math.max(1,labels));
-        int row=labels*regular+icons*h+gap*(count-1);
-        int w=(rotate||lens)?h:regular;
+        boolean shortcut=(Lock.mask(context)&8)!=0;
+        int gap=dp(8), h=dp(48), labels=count-(shortcut?1:0);
+        int regular=Math.min(dp(112),(width-dp(12)-gap*(count-1)-(shortcut?h:0))/Math.max(1,labels));
+        int row=labels*regular+(shortcut?h:0)+gap*(count-1);
+        int w=rotate?h:regular;
         int margin=dp(24);
         if(android.os.Build.VERSION.SDK_INT>=30) margin=Math.max(margin,wm.getMaximumWindowMetrics().getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom+dp(4));
         WindowManager.LayoutParams p=new WindowManager.LayoutParams(w,h,TYPE_APPLICATION_OVERLAY,FLAG_NOT_FOCUSABLE|FLAG_ALT_FOCUSABLE_IM|FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT);
@@ -35,7 +35,7 @@ class Pocket extends android.widget.Button {
         }
         p.gravity=Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL;
         p.setTitle(key+" button");
-        p.x=Math.min(slot,labels)*regular+Math.max(0,slot-labels)*h+slot*gap+(w-row)/2;
+        p.x=slot*(regular+gap)+(w-row)/2;
         p.y=Math.max(margin,Math.round(height*.055f)-h/2);
         setStateListAnimator(null);
         setPadding(0,0,0,0);
@@ -52,12 +52,7 @@ class Pocket extends android.widget.Button {
         bg.setStroke(dp(1),notes?0xff8166b5:wiki?0xff956b33:0xff367d6b);
         bg.setCornerRadius(dp(16));
         setBackground(bg);
-        if(lens){
-            setText("");setContentDescription(key);setTooltipText(key);
-            bg.setColor(0xff352337);bg.setStroke(dp(1),0xffbd76a2);
-            setPadding(dp(12),0,0,0);
-            setCompoundDrawablesWithIntrinsicBounds(new Glyph(5,dp(24)),null,null,null);
-        } else if(rotate){
+        if(rotate){
             setText("");
             setPadding(dp(12),0,0,0);
         } else if(w<dp(90)){
@@ -102,13 +97,7 @@ class Pocket extends android.widget.Button {
         }
         public void draw(Canvas c){
             c.save();c.translate(getBounds().left,getBounds().top);c.scale(size/24f,size/24f);
-            if(kind==5){
-                ink.setColor(0xffffb3db);
-                c.drawCircle(10,10,7,ink);
-                c.drawLine(15,15,21,21,ink);
-                c.drawLine(7,10,13,10,ink);
-                c.drawLine(10,7,10,13,ink);
-            }else if(kind>=3){
+            if(kind>=3){
                 c.drawArc(2,2,22,22,205,125,false,ink);
                 c.drawLine(20.66f,7,20,2,ink); c.drawLine(20.66f,7,16,7,ink);
                 c.drawArc(2,2,22,22,25,125,false,ink);
