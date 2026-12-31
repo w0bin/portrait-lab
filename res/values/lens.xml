@@ -1,0 +1,4 @@
+<resources>
+    <bool name="lens_supported">false</bool>
+    <string name="lens_description">Controls Android magnification when you tap the inventory lens in OSRS. Does not read the screen, record gameplay or send taps. Turn it off here to revoke access.</string>
+</resources>

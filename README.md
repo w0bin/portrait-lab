@@ -6,7 +6,7 @@ Play Old School RuneScape upright on Android. Switch to another app and it can r
 
 <img src="docs/gameplay.jpg" width="257" alt="OSRS in Al Kharid with Pocket, Wiki and Notes below the game"> <img src="docs/settings.png" width="260" alt="Session options and individual button switches"> <img src="docs/permissions.png" width="260" alt="Permission controls and explanations">
 
-## Four optional buttons
+## Optional buttons
 
 | Button | What it does |
 | --- | --- |
@@ -15,6 +15,8 @@ Play Old School RuneScape upright on Android. Switch to another app and it can r
 | **Pocket** | Black out the display and block accidental taps. Double-tap to return. |
 | **Rotation** | Release portrait mode for this session. Tap again to lock upright. |
 
+| **Magnifier** | Open a movable 2× Android lens near the inventory. Tap again to dismiss. |
+
 Turn each button on or off separately. You can also hide them while typing.
 
 Wiki starts at 80% text size. Use **A−** and **A+** to adjust it from 60% to 120%. The app remembers your choice.
@@ -22,6 +24,12 @@ Wiki starts at 80% text size. Use **A−** and **A+** to adjust it from 60% to 1
 Drag the top handle or lower-right corner to resize Wiki or Notes. Double-tap the top handle to restore default size and full opacity. The bottom slider adjusts content opacity from 30% to 100%. Each window remembers its own opacity and separate portrait and landscape sizes.
 
 **Pocket leaves the phone awake and unlocked.** Anyone can double-tap to return. It uses battery and cannot prevent inactivity logout or disconnects.
+
+## Inventory magnifier
+
+On Android 13+ phones with window magnification, enable **Inventory magnifier · 2× → Set up magnifier → Portrait Lab magnifier**. Tap the pink magnifying glass in OSRS. Drag the handle to reposition it. Its initial position is estimated from the screen size. Test taps on an unimportant item first.
+
+This is optional and off by default. Android shows a broad Accessibility warning. The service requests control of system magnification only. It does not retrieve window contents, take screenshots or perform gestures. Turn it off in Android Accessibility settings to revoke access. You can also use [Android’s own magnification shortcut](https://support.google.com/accessibility/android/answer/6006949) without granting the app this access.
 
 ## Wiki guides
 
@@ -61,4 +69,4 @@ The build uses curl and sha256sum to fetch and verify [jsoup](https://jsoup.org/
 
 Sign build/portrait-lab-unsigned.apk with your own development key for testing. A differently signed build cannot update an existing installation. Save your notes before switching builds.
 
-Package `dk.w0bz.portrait` · Version 1.20 · Code 21 · Target SDK 35
+Package `dk.w0bz.portrait` · Version 1.21 · Code 22 · Target SDK 35

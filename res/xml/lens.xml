@@ -1,0 +1,7 @@
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/lens_description"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:packageNames="com.jagex.oldscape.android"
+    android:canControlMagnification="true"
+    android:canRetrieveWindowContent="false"
+    android:canPerformGestures="false" />

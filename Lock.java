@@ -13,7 +13,7 @@ public class Lock extends Service {
     static boolean active;
     private WindowManager windows;
     private View pin, shield;
-    private Pocket button, wikiButton, notesButton, rotationButton;
+    private Pocket button, wikiButton, notesButton, rotationButton, lensButton;
     private Boolean sessionPortrait;
     private Notes notes;
     private void closeNotes(){ if(notes!=null){notes.close();notes=null;} }
@@ -65,7 +65,8 @@ public class Lock extends Service {
     static int mask(Context c){
         SharedPreferences prefs=c.getSharedPreferences("controls",0);
         boolean old=prefs.getBoolean("button",true);
-        return (prefs.getBoolean("pocket",old)?1:0) | (prefs.getBoolean("wiki",old)?2:0) | (prefs.getBoolean("notes",old)?4:0) | (prefs.getBoolean("rotation",old)?8:0);
+        return (prefs.getBoolean("pocket",old)?1:0) | (prefs.getBoolean("wiki",old)?2:0) | (prefs.getBoolean("notes",old)?4:0) | (prefs.getBoolean("rotation",old)?8:0)
+            | (prefs.getBoolean("lens",false) && Lens.supported(c)?16:0);
     }
     private boolean portrait(){
         return sessionPortrait != null ? sessionPortrait : getSharedPreferences("controls",0).getBoolean("portrait",true);
@@ -94,12 +95,15 @@ public class Lock extends Service {
         if((enabled&2)==0)closeWiki();
         if((enabled&4)==0)closeNotes();
         if(typing && getSharedPreferences("controls",0).getBoolean("keyboard",true))enabled=0;
+        if((enabled&16)==0)Lens.stopLens();
         if(displayed==enabled){
             if(rotationButton!=null) rotationButton.showRotation(portrait());
             return;
         }
         if(rotationButton!=null) windows.removeViewImmediate(rotationButton);
         rotationButton=null;
+        if(lensButton!=null)windows.removeViewImmediate(lensButton);
+        lensButton=null;
         if(button!=null) windows.removeViewImmediate(button);
         if(wikiButton!=null) windows.removeViewImmediate(wikiButton);
         if(notesButton!=null) windows.removeViewImmediate(notesButton);
@@ -110,9 +114,10 @@ public class Lock extends Service {
         if((enabled&2)!=0)wikiButton=new Pocket(this,1,slot++,n,this::toggleWiki);
         if((enabled&4)!=0)notesButton=new Pocket(this,2,slot++,n,this::toggleNotes);
         if((enabled&8)!=0){
-            rotationButton=new Pocket(this,3,slot,n,this::toggleRotation);
+            rotationButton=new Pocket(this,3,slot++,n,this::toggleRotation);
             rotationButton.showRotation(portrait());
         }
+        if((enabled&16)!=0)lensButton=new Pocket(this,5,slot,n,()->Lens.toggle(this));
     }
     private final BroadcastReceiver screenOff = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) { gameVisible=false; refreshButton(); }
@@ -212,6 +217,8 @@ public class Lock extends Service {
         handler.removeCallbacks(monitor);
         unregisterReceiver(screenOff);
         closeWiki(); closeNotes();
+        Lens.stopLens();
+        if(lensButton!=null)windows.removeViewImmediate(lensButton);
         if (rotationButton != null) windows.removeViewImmediate(rotationButton);
         if (button != null) windows.removeViewImmediate(button);
         if (wikiButton != null) windows.removeViewImmediate(wikiButton);
