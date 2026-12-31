@@ -10,6 +10,22 @@ import android.widget.*;
 
 class Wiki extends Panel {
     final WebView page;
+    final Guides guides;
+    @Override void onOpacity(float alpha){guides.updateOpacity(alpha);}
+    final LinearLayout row;
+    void showGuides(){
+        ime().hideSoftInputFromWindow(getWindowToken(),0);
+        row.setVisibility(GONE);history.setVisibility(GONE);page.setVisibility(GONE);
+        guides.setVisibility(VISIBLE);
+    }
+    void hideGuides(){
+        guides.setVisibility(GONE);row.setVisibility(VISIBLE);page.setVisibility(VISIBLE);
+    }
+    void openArticle(String url,String label){
+        if(!GuideData.valid(url))return;
+        restoreUrl=null;ready=false;
+        query.setText(label);remember(label);page.requestFocus();page.loadUrl(url);
+    }
     private String restoreUrl;
     private int restoreY;
     private boolean closed,ready;
@@ -33,6 +49,7 @@ class Wiki extends Panel {
         WebSettings settings=page.getSettings();
         int zoom=Math.max(60,Math.min(120,settings.getTextZoom()+step));
         settings.setTextZoom(zoom);
+        if(guides.getVisibility()==VISIBLE)guides.refreshText();
         getContext().getSharedPreferences("wiki-display",0).edit().putInt("zoom",zoom).apply();
         if(feedback!=null)feedback.cancel();
         feedback=Toast.makeText(getContext(),"Wiki text  "+zoom+"%",Toast.LENGTH_SHORT);
@@ -95,7 +112,8 @@ class Wiki extends Panel {
     Wiki(Context c,Runnable dismiss){
         super(c,"Wiki",.54f);this.dismiss=dismiss;
         setBackgroundColor(0xff102322);setOrientation(VERTICAL);
-        LinearLayout row=new LinearLayout(c);
+        row=new LinearLayout(c);
+        guides=new Guides(this);
         recent=c.getSharedPreferences("wiki-history",0);
         history=new LinearLayout(c);
         history.setBackgroundColor(0xff102322);
@@ -106,7 +124,8 @@ class Wiki extends Panel {
         query.setImeOptions(EditorInfo.IME_ACTION_SEARCH|EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         query.setOnEditorActionListener((v,id,event)->{search();return true;});
         row.addView(query,new LinearLayout.LayoutParams(0,-1,1));
-        row.addView(action("Go",this::search),dp(48),-1);
+        row.addView(action("Go",this::search),dp(40),-1);
+        row.addView(action("Guides",guides::open),dp(60),-1);
         row.addView(action("Recent",this::toggleHistory),dp(66),-1);
         row.addView(action("Close",dismiss),dp(60),-1);
         addView(row,-1,dp(52));
@@ -148,7 +167,9 @@ class Wiki extends Panel {
         addView(page,new LinearLayout.LayoutParams(-1,0,1));
         addView(history,new LayoutParams(-1,0,1));
         String last=recent.getString("q0","");
-        showPanel(0xff76e5be,page,last.isEmpty());
+        addView(guides,new LayoutParams(-1,0,1));
+        boolean resume=c.getSharedPreferences("guide-settings",0).getBoolean("active",false);
+        showPanel(0xff76e5be,page,last.isEmpty()&&!resume);
         if(!last.isEmpty()){
             query.setText(last);
             String article=recent.getString("article",null);
@@ -159,8 +180,10 @@ class Wiki extends Panel {
                 page.loadUrl(article);
                 query.selectAll();
             }else loadResult(last);
+            guides.resumeOnOpen();
             return;
         }
+        if(guides.resumeOnOpen())return;
         query.requestFocus();
         query.postDelayed(()->{if(query.isAttachedToWindow())ime().showSoftInput(query,InputMethodManager.SHOW_IMPLICIT);},200);
     }
@@ -169,6 +192,11 @@ class Wiki extends Panel {
         String s=query.getText().toString().trim();
         if(s.isEmpty())return;
         ime().hideSoftInputFromWindow(getWindowToken(),0);
+        if(s.matches("(?i)#ironman +[0-9]{1,4}")){
+            guides.checkpoint(Integer.parseInt(s.substring(s.lastIndexOf(' ')+1)));
+            query.setText(recent.getString("q0",""));
+            return;
+        }
         restoreUrl=null;ready=false;
         remember(s);
         loadResult(s);
@@ -181,11 +209,11 @@ class Wiki extends Panel {
     }
     public boolean dispatchKeyEvent(KeyEvent e){
         if(e.getKeyCode()!=KeyEvent.KEYCODE_BACK)return super.dispatchKeyEvent(e);
-        if(e.getAction()==KeyEvent.ACTION_UP){if(history.getVisibility()==VISIBLE)toggleHistory();else if(page.canGoBack())page.goBack();else dismiss.run();}
+        if(e.getAction()==KeyEvent.ACTION_UP){if(guides.getVisibility()==VISIBLE)guides.back();else if(history.getVisibility()==VISIBLE)toggleHistory();else if(page.canGoBack())page.goBack();else dismiss.run();}
         return true;
     }
     void close(){
-        savePosition();closed=true;
+        guides.cancel();savePosition();closed=true;
         ime().hideSoftInputFromWindow(getWindowToken(),0);
         wm.removeViewImmediate(this);
         page.destroy();

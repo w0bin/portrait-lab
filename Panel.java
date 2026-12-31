@@ -95,6 +95,7 @@ abstract class Panel extends LinearLayout {
         }
         return true;
     }
+    void onOpacity(float alpha){}
     void addReadingControls(LinearLayout bar){}
     void showPanel(int accent,View body){showPanel(accent,body,true);}
     void showPanel(int accent,View body,boolean keyboard){
@@ -137,6 +138,7 @@ abstract class Panel extends LinearLayout {
 
                 label.setText(percent+"%");
                 body.setAlpha(percent/100f);
+                onOpacity(percent/100f);
                 prefs.edit().putInt("opacity",percent).apply();
             }
         });

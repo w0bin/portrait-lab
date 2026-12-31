@@ -23,6 +23,17 @@ Drag the top handle or lower-right corner to resize Wiki or Notes. Double-tap th
 
 **Pocket leaves the phone awake and unlocked.** Anyone can double-tap to return. It uses battery and cannot prevent inactivity logout or disconnects.
 
+## Wiki guides
+
+Open **Wiki → Guides → Ironman** to follow the [optimal quest guide](https://oldschool.runescape.wiki/w/Optimal_quest_guide/Ironman). For other supported pages, open the article first and choose **Guides → Checklist from current Wiki page**.
+
+- Tick individual tasks as you go. **Done** completes the main step and advances. **Next** skips ahead without completing it.
+- **Steps** lets you search by title or number, show or hide completed items, save a favourite, or resume at the first incomplete step.
+- Already partway through Ironman? Type `#ironman 24` in Wiki search to preview a checkpoint. Replace 24 with the last step you completed. Confirm only after checking the title. This marks every step and subtask through that number.
+- Closing Wiki saves the guide and your place. Progress and favourites stay on this device, separately from search history. They do not sync with RuneScape or a Wiki account.
+
+Guide text is fetched on demand and reformatted from [OSRS Wiki contributors](https://oldschool.runescape.wiki/) under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). The reader supports optimal quest tables and standard Wiki checklist lists. Review the original article for maps, linked details and alternative routes. Wiki edits may change step numbers or reset individual revised tasks.
+
 ## First session
 
 1. Install the APK from [Releases](https://github.com/w0bin/portrait-lab/releases). Android may ask you to allow installs from your browser. Review the source and permissions before deciding.
@@ -42,7 +53,7 @@ Portrait Lab never asks for a RuneScape login, reads game memory or sends gamepl
 
 ## Build from source
 
-Use Bash, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0. Set ANDROID_HOME to your SDK directory.
+The build uses curl and sha256sum to fetch and verify [jsoup](https://jsoup.org/) ([MIT license](assets/jsoup-LICENSE.txt)). Use Bash, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0. Set ANDROID_HOME to your SDK directory.
 
 ```sh
 ./build.sh
@@ -50,4 +61,4 @@ Use Bash, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0. Set ANDROID_HO
 
 Sign build/portrait-lab-unsigned.apk with your own development key for testing. A differently signed build cannot update an existing installation. Save your notes before switching builds.
 
-Package `dk.w0bz.portrait` · Version 1.19 · Code 20 · Target SDK 35
+Package `dk.w0bz.portrait` · Version 1.20 · Code 21 · Target SDK 35
