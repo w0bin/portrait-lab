@@ -31,7 +31,9 @@ public class Main extends Activity {
  @Override public void onBackPressed(){
   if(permissionsOpen){permissionsOpen=false;render();}else super.onBackPressed();
  }
- protected void onResume(){super.onResume();render();}
+ private final Runnable stopped=()->{if(!isFinishing()&&!isDestroyed())render();};
+ protected void onResume(){super.onResume();Lock.sessionStopped=stopped;render();}
+ protected void onPause(){if(Lock.sessionStopped==stopped)Lock.sessionStopped=null;super.onPause();}
  void render(){
   ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(0xff102322);
   box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setGravity(Gravity.CENTER_VERTICAL);box.setPadding(dp(26),dp(54),dp(26),dp(50));scroll.addView(box);setContentView(scroll);
@@ -62,6 +64,9 @@ public class Main extends Activity {
   text("SESSION",12,0xff76e5be,24).setLetterSpacing(.12f);
   option("Force portrait only in OSRS","portrait",true);
   option("Open OSRS on start","launch",true);
+  option("Auto-stop session","autoStop",true);
+  if(prefs.getBoolean("autoStop",true))
+   text("Stops after 30 seconds away from OSRS or when the screen turns off. Start again from Portrait Lab.",14,0xffc2d6d1,4);
   text("OSRS BUTTONS",12,0xff76e5be,18).setLetterSpacing(.12f);
   boolean old=prefs.getBoolean("button",true);
   option("Pocket","pocket",old);

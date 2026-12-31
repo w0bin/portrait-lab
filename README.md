@@ -23,6 +23,12 @@ Drag the top handle or lower-right corner to resize Wiki or Notes. Double-tap th
 
 **Pocket leaves the phone awake and unlocked.** Anyone can double-tap to return. It uses battery and cannot prevent inactivity logout or disconnects.
 
+## Battery and automatic shutdown
+
+**Auto-stop session** is on by default. Switch back to OSRS within 30 seconds to keep the session. Staying away longer or switching off the display stops the Portrait Lab service and its app checks. Start the next session from Portrait Lab. This does not close OSRS.
+
+Turn auto-stop off for a persistent session. Checks still pause while the display is off. Pocket keeps the display awake, so it does not trigger screen-off shutdown.
+
 ## Inventory zoom
 
 Use **Inventory zoom → Open Android accessibility settings → Magnification**. Enable the system shortcut and select partial screen where supported. Use the shortcut in OSRS, move the lens over the inventory and pinch to zoom. [Android magnification instructions](https://support.google.com/accessibility/android/answer/6006949)
@@ -67,4 +73,4 @@ The build uses curl and sha256sum to fetch and verify [jsoup](https://jsoup.org/
 
 Sign build/portrait-lab-unsigned.apk with your own development key for testing. A differently signed build cannot update an existing installation. Save your notes before switching builds.
 
-Package `dk.w0bz.portrait` · Version 1.22 · Code 23 · Target SDK 35
+Package `dk.w0bz.portrait` · Version 1.23 · Code 24 · Target SDK 35

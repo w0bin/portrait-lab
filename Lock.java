@@ -11,6 +11,10 @@ import static android.view.WindowManager.LayoutParams.*;
 
 public class Lock extends Service {
     static boolean active;
+    static Runnable sessionStopped;
+    private static final long GRACE_MS=30000;
+    private long awaySince=-1;
+    private boolean autoStop(){return getSharedPreferences("controls",0).getBoolean("autoStop",true);}
     private WindowManager windows;
     private View pin, shield;
     private Pocket button, wikiButton, notesButton, rotationButton;
@@ -32,10 +36,18 @@ public class Lock extends Service {
     private final Runnable monitor = new Runnable() {
         public void run() {
             if (!active) return;
-            boolean watching = (mask(Lock.this)!=0 || getSharedPreferences("controls",0).getBoolean("portrait",true))
-                && getSystemService(PowerManager.class).isInteractive()
-                && !getSystemService(KeyguardManager.class).isKeyguardLocked() && hasUsage(Lock.this);
-            if (watching) {
+            // SCREEN_ON and USER_PRESENT restart monitoring without a sleeping poll loop.
+            if(!getSystemService(PowerManager.class).isInteractive() ||
+                    getSystemService(KeyguardManager.class).isKeyguardLocked()){
+                gameVisible=false;
+                refreshButton();
+                if(autoStop())stopSelf();
+                return;
+            }
+            boolean before=gameVisible;
+            boolean watching=(mask(Lock.this)!=0 ||
+                getSharedPreferences("controls",0).getBoolean("portrait",true)) && hasUsage(Lock.this);
+            if(watching){
                 long now = System.currentTimeMillis();
                 try {
                     UsageEvents events = getSystemService(UsageStatsManager.class)
@@ -51,8 +63,23 @@ public class Lock extends Service {
                     since = now;
                 } catch (SecurityException denied) { gameVisible = false; }
             } else gameVisible = false;
-            refreshButton();
-            handler.postDelayed(this,watching ? 500 : 1500);
+            if(before!=gameVisible)refreshButton();
+            long time=SystemClock.elapsedRealtime();
+            if(gameVisible){
+                awaySince=-1;
+                handler.postDelayed(this,750);
+                return;
+            }
+            if(awaySince<0)awaySince=time;
+            long away=time-awaySince;
+            if(autoStop() && away>=GRACE_MS){
+                stopSelf();
+                return;
+            }
+            // Catch startup and quick app switches promptly, then back off.
+            long delay=away<3000?500:2000;
+            if(autoStop())delay=Math.min(delay,GRACE_MS-away);
+            handler.postDelayed(this,delay);
         }
     };
     private boolean typing;
@@ -115,7 +142,17 @@ public class Lock extends Service {
         }
     }
     private final BroadcastReceiver screenOff = new BroadcastReceiver() {
-        public void onReceive(Context c, Intent i) { gameVisible=false; refreshButton(); }
+        public void onReceive(Context c, Intent i) {
+            if(!active)return;
+            handler.removeCallbacks(monitor);
+            if(Intent.ACTION_SCREEN_OFF.equals(i.getAction())){
+                gameVisible=false;
+                refreshButton();
+                if(autoStop())stopSelf();
+            }else{
+                monitor.run();
+            }
+        }
     };
 
     public IBinder onBind(Intent i) { return null; }
@@ -126,6 +163,8 @@ public class Lock extends Service {
         getSystemService(NotificationManager.class).createNotificationChannel(
             new NotificationChannel("lock", "Rotation lock", NotificationManager.IMPORTANCE_LOW));
         IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        filter.addAction(Intent.ACTION_SCREEN_ON);
+        filter.addAction(Intent.ACTION_USER_PRESENT);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenOff, filter, RECEIVER_NOT_EXPORTED);
         else registerReceiver(screenOff, filter);
     }
@@ -162,6 +201,8 @@ public class Lock extends Service {
                 monitor.run();
             } else if ("refresh".equals(action)) {
                 sessionPortrait=null;
+                awaySince=-1;
+                refreshButton();
                 handler.removeCallbacks(monitor);
                 monitor.run();
             }
@@ -219,6 +260,7 @@ public class Lock extends Service {
         if (shield != null) windows.removeViewImmediate(shield);
         if (active) windows.removeViewImmediate(pin);
         active = false;
+        if(sessionStopped!=null)sessionStopped.run();
         super.onDestroy();
     }
 }
