@@ -14,7 +14,7 @@ public class Lock extends Service {
     static Runnable sessionStopped;
     private static final long GRACE_MS=30000;
     private long awaySince=-1;
-    private boolean autoStop(){return getSharedPreferences("controls",0).getBoolean("autoStop",true);}
+    private boolean stopOnLock(){return getSharedPreferences("controls",0).getBoolean("autoStop",true);}
     private WindowManager windows;
     private View pin, shield;
     private Pocket button, wikiButton, notesButton, rotationButton;
@@ -41,7 +41,7 @@ public class Lock extends Service {
                     getSystemService(KeyguardManager.class).isKeyguardLocked()){
                 gameVisible=false;
                 refreshButton();
-                if(autoStop())stopSelf();
+                if(stopOnLock())stopSelf();
                 return;
             }
             boolean before=gameVisible;
@@ -72,13 +72,14 @@ public class Lock extends Service {
             }
             if(awaySince<0)awaySince=time;
             long away=time-awaySince;
-            if(autoStop() && away>=GRACE_MS){
+            boolean stopAway=getSharedPreferences("controls",0).getBoolean("stopAway",false);
+            if(stopAway && away>=GRACE_MS){
                 stopSelf();
                 return;
             }
             // Catch startup and quick app switches promptly, then back off.
             long delay=away<3000?500:2000;
-            if(autoStop())delay=Math.min(delay,GRACE_MS-away);
+            if(stopAway)delay=Math.min(delay,GRACE_MS-away);
             handler.postDelayed(this,delay);
         }
     };
@@ -148,7 +149,7 @@ public class Lock extends Service {
             if(Intent.ACTION_SCREEN_OFF.equals(i.getAction())){
                 gameVisible=false;
                 refreshButton();
-                if(autoStop())stopSelf();
+                if(stopOnLock())stopSelf();
             }else{
                 monitor.run();
             }

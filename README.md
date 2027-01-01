@@ -25,9 +25,12 @@ Drag the top handle or lower-right corner to resize Wiki or Notes. Double-tap th
 
 ## Battery and automatic shutdown
 
-**Auto-stop session** is on by default. Switch back to OSRS within 30 seconds to keep the session. Staying away longer or switching off the display stops the Portrait Lab service and its app checks. Start the next session from Portrait Lab. This does not close OSRS.
+Switch apps for as long as you like while the screen stays on. The controls disappear outside OSRS. After three seconds away, Portrait Lab checks for a return every two seconds. Tap **Stop session** to end monitoring.
 
-Turn auto-stop off for a persistent session. Checks still pause while the display is off. Pocket keeps the display awake, so it does not trigger screen-off shutdown.
+- **Stop after 30 seconds away** is off by default. Enable it to shut down after short breaks.
+- **Stop when screen turns off** keeps your previous auto-stop preference (on by default). Turn it off to resume after unlocking. No checks run while the screen is off. Pocket keeps the display awake.
+
+After either shutdown, start again from Portrait Lab. Neither setting closes OSRS.
 
 ## Inventory zoom
 
@@ -73,4 +76,4 @@ The build uses curl and sha256sum to fetch and verify [jsoup](https://jsoup.org/
 
 Sign build/portrait-lab-unsigned.apk with your own development key for testing. A differently signed build cannot update an existing installation. Save your notes before switching builds.
 
-Package `dk.w0bz.portrait` · Version 1.23 · Code 24 · Target SDK 35
+Package `dk.w0bz.portrait` · Version 1.24 · Code 25 · Target SDK 35
